@@ -153,3 +153,15 @@ class TestCapture(unittest.TestCase):
         row["isSidechain"] = True
         f.write_text(json.dumps(row) + "\n")
         self.assertEqual(run(self.config)["sessions"], 1)
+
+    def test_scheduler_interval(self):
+        self.config["interval_minutes"] = 60
+        report = run(self.config)
+        self.assertEqual(report["interval_minutes"], 60)
+        self.assertIn(b"every 60 minutes", render(self.state))
+        self.assertIn(
+            "every 60 minutes", (self.root / MANAGED / "Capture status.md").read_text()
+        )
+        self.config["interval_minutes"] = 0
+        with self.assertRaises(ValueError):
+            run(self.config)

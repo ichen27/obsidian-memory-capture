@@ -297,7 +297,9 @@ def build(config, root, records, errors, health):
         )
         if missing or passed != len(checks):
             errors.append("Check current project links and evidence in the index.")
+    minutes = int(config.get("interval_minutes", 15))
     stats = dict(
+        interval_minutes=minutes,
         notes=len(notes),
         clips=sum(map(len, clips.values())),
         pending=len(pending),
@@ -308,7 +310,7 @@ def build(config, root, records, errors, health):
     status = [
         "# Capture status",
         "",
-        "Local maintenance runs on the Mac mini while signed in. This page changes when the results change.",
+        f"Local maintenance is scheduled every {minutes} minutes. This page changes when the results change.",
         "",
         "## Health",
         "",
@@ -381,6 +383,8 @@ def backup(cfg, state, now):
 
 
 def run(config):
+    if not 1 <= int(config.get("interval_minutes", 15)) <= 1440:
+        raise ValueError("invalid interval")
     root = path(config["vault"])
     if not (root / ANCHOR).is_file() or (root / ANCHOR).resolve() != root / ANCHOR:
         raise ValueError("verify vault location")

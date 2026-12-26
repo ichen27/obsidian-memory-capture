@@ -10,7 +10,7 @@ from pathlib import Path
 
 def render(state):
     report = json.loads((state / "status.json").read_text())
-    completed = datetime.fromisoformat(report["at"])
+    completed = datetime.fromisoformat(report["at"]).astimezone()
     age = (time.time() - completed.timestamp()) / 60
     try:
         saved = datetime.fromtimestamp(
@@ -19,7 +19,8 @@ def render(state):
     except FileNotFoundError:
         saved = None
     errors = len(report["errors"])
-    stale = age > 35 or age < -1
+    minutes = int(report.get("interval_minutes", 15))
+    stale = age > 2 * minutes + 5 or age < -1
     late = not saved or (time.time() - saved.timestamp()) > 26 * 3600
     label = (
         "Check the schedule"
@@ -67,7 +68,7 @@ article{{background:#fff;padding:20px 14px;border-radius:12px;font-size:14px}}st
 div{{padding:16px 0;border-top:1px solid #c8d4ce}}b{{font-size:14px}}footer{{margin-top:32px;max-width:65ch}}
 @media(max-width:730px){{section{{grid-template-columns:repeat(2,1fr)}}body{{padding-top:32px}}}}
 </style><header>OBSIDIAN MEMORY CAPTURE <em>● {label}</em></header>
-<h1>Vault activity</h1><p>Last pass · {completed.strftime(fmt)}<br>Scheduled every 15 minutes while signed in</p>
+<h1>Vault activity</h1><p>Last pass · {completed.strftime(fmt)}<br>Scheduled every {minutes} minutes while the scheduler is active</p>
 <section>{tiles}</section>{detail}
 <footer><small>Open Capture status and Review queue in Obsidian for details. An evidence check confirms a link and expected wording. It cannot confirm that a conclusion still holds.</small></footer></html>""".encode()
 
