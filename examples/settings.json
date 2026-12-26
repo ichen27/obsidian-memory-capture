@@ -1,0 +1,9 @@
+{
+  "vault": "~/Documents/Example Vault",
+  "state": "~/.local/state/example-capture",
+  "since": "2026-12-01",
+  "inputs": {"codex": "~/.codex/sessions", "claude": "~/.claude/projects"},
+  "topics": {"Garden": "garden|vegetables"},
+  "hubs": {"Garden": "my-knowledge-base/wiki/projects/Garden.md"},
+  "checks": [{"page": "my-knowledge-base/wiki/projects/Garden.md", "expected": ["raised bed"]}]
+}
